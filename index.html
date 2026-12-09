@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday ❤️</title>
+<style>
+  :root { --pink:#ff4d8d; --gold:#ffd166; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(ellipse at bottom, #2b0a3d 0%, #12041f 60%, #05010a 100%);
+    color:#fff;
+  }
+  canvas { position:fixed; inset:0; width:100%; height:100%; }
+  #stage {
+    position:relative; z-index:2; height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:20px; gap:14px;
+  }
+  .cake { font-size:clamp(70px,14vw,120px); animation: bounce 2s ease-in-out infinite; filter: drop-shadow(0 0 25px rgba(255,200,100,.6)); }
+  @keyframes bounce { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-14px) scale(1.06)} }
+  h1 {
+    font-size:clamp(34px,8vw,76px); font-weight:800; letter-spacing:1px;
+    background:linear-gradient(90deg,#ff4d8d,#ffd166,#6ee7ff,#ff4d8d);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: shine 5s linear infinite, pop 1.2s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes shine { to { background-position:300% 0 } }
+  @keyframes pop { from{transform:scale(0); opacity:0} to{transform:scale(1); opacity:1} }
+  .name {
+    font-size:clamp(26px,6vw,52px); font-weight:700; color:var(--gold);
+    text-shadow:0 0 20px rgba(255,209,102,.8);
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+  @keyframes glow { from{text-shadow:0 0 10px rgba(255,209,102,.5)} to{text-shadow:0 0 35px rgba(255,209,102,1)} }
+  #msg {
+    min-height:3.2em; max-width:640px; font-size:clamp(16px,3.4vw,24px); line-height:1.6;
+    color:#ffe3f0; padding:14px 22px; border-radius:18px;
+    background:rgba(255,255,255,.07); backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.15);
+  }
+  #msg::after { content:"|"; animation: blink 1s steps(1) infinite; margin-left:2px; }
+  @keyframes blink { 50% { opacity:0 } }
+  button {
+    margin-top:6px; padding:14px 34px; font-size:18px; font-weight:700; color:#fff;
+    border:none; border-radius:999px; cursor:pointer;
+    background:linear-gradient(135deg,#ff4d8d,#ff7a59);
+    box-shadow:0 8px 30px rgba(255,77,141,.5);
+    transition: transform .2s, box-shadow .2s; animation: pulse 1.8s infinite;
+  }
+  button:hover { transform:scale(1.08); }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(255,77,141,.6)} 70%{box-shadow:0 0 0 22px rgba(255,77,141,0)} 100%{box-shadow:0 0 0 0 rgba(255,77,141,0)} }
+  .hint { font-size:13px; opacity:.55; }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div id="stage">
+  <div class="cake">🎂</div>
+  <h1>Happy Birthday!</h1>
+  <div class="name" id="name"></div>
+  <div id="msg"></div>
+  <button id="btn">🎁 Surprise Dekho</button>
+  <div class="hint">Screen par kahin bhi click/tap karo ✨</div>
+</div>
+
+<script>
+// ====== NAME YAHAN BADLO (ya link me ?name=Ayesha likho) ======
+const DEFAULT_NAME = "Meri Jaan";
+const params = new URLSearchParams(location.search);
+const NAME = params.get("name") || DEFAULT_NAME;
+document.getElementById("name").textContent = "❤️ " + NAME + " ❤️";
+document.title = "Happy Birthday " + NAME + " ❤️";
+
+// ====== WISHES ======
+const wishes = [
+  "Aaj ka din sirf tumhare liye hai, kyunke tum meri life ka sab se khoobsurat hissa ho. 💖",
+  "Tumhari muskurahat meri har pareshani ka best solution hai. 😊",
+  "Dua hai ke tumhari har khwahish pori ho, aur tum hamesha khush raho. 🤲",
+  "while True: main_tumse_pyar_karta_hoon()  ← yeh loop kabhi khatam nahi hoga ♾️",
+  "Happy Birthday meri jaan! Tum meri duniya ho. 🎉❤️"
+];
+
+// ====== Typewriter ======
+const msgEl = document.getElementById("msg");
+let wi = 0, ci = 0, deleting = false;
+function typeLoop() {
+  const text = wishes[wi];
+  if (!deleting) {
+    msgEl.firstChild ? (msgEl.firstChild.nodeValue = text.slice(0, ++ci)) : msgEl.append(text.slice(0, ++ci));
+    if (ci === text.length) { deleting = true; return setTimeout(typeLoop, 2600); }
+    setTimeout(typeLoop, 45);
+  } else {
+    msgEl.firstChild.nodeValue = text.slice(0, --ci);
+    if (ci === 0) { deleting = false; wi = (wi + 1) % wishes.length; return setTimeout(typeLoop, 400); }
+    setTimeout(typeLoop, 18);
+  }
+}
+typeLoop();
+
+// ====== Canvas effects ======
+const cv = document.getElementById("fx");
+const ctx = cv.getContext("2d");
+let W, H;
+function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener("resize", resize); resize();
+
+const rand = (a, b) => Math.random() * (b - a) + a;
+const colors = ["#ff4d8d","#ffd166","#6ee7ff","#b794f6","#7CFFB2","#ff7a59","#ffffff"];
+
+// Floating hearts
+const hearts = [];
+function addHeart(x) {
+  hearts.push({
+    x: x ?? rand(0, W), y: H + 30, s: rand(14, 38),
+    v: rand(0.6, 2), sway: rand(0, Math.PI * 2), a: rand(.4, .9),
+    c: ["#ff4d8d","#ff7aa8","#ff2e63","#ffb3d1"][Math.floor(rand(0,4))]
+  });
+}
+function drawHeart(h) {
+  ctx.save();
+  ctx.translate(h.x, h.y);
+  ctx.globalAlpha = h.a;
+  ctx.fillStyle = h.c;
+  ctx.shadowColor = h.c; ctx.shadowBlur = 15;
+  const s = h.s / 30;
+  ctx.scale(s, s);
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.bezierCurveTo(-30, -15, -12, -32, 0, -14);
+  ctx.bezierCurveTo(12, -32, 30, -15, 0, 8);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Fireworks + confetti particles
+const particles = [];
+function firework(x, y) {
+  const c = colors[Math.floor(rand(0, colors.length))];
+  for (let i = 0; i < 70; i++) {
+    const ang = (Math.PI * 2 * i) / 70, sp = rand(1.5, 6);
+    particles.push({ x, y, vx: Math.cos(ang)*sp, vy: Math.sin(ang)*sp, life: 1, d: rand(.012,.025), c, g: .05, r: rand(1.5,3), type:"spark" });
+  }
+}
+function confetti(n = 160) {
+  for (let i = 0; i < n; i++) {
+    particles.push({
+      x: rand(0, W), y: rand(-H*.3, -10), vx: rand(-1.5,1.5), vy: rand(2,6),
+      life: 1, d: .003, c: colors[Math.floor(rand(0,colors.length))], g: .02,
+      w: rand(6,12), h: rand(8,16), rot: rand(0,6), vr: rand(-.2,.2), type:"conf"
+    });
+  }
+}
+
+let t = 0;
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+  t++;
+
+  if (t % 12 === 0) addHeart();
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    const h = hearts[i];
+    h.y -= h.v; h.sway += 0.03; h.x += Math.sin(h.sway) * 0.7;
+    drawHeart(h);
+    if (h.y < -50) hearts.splice(i, 1);
+  }
+
+  if (t % 140 === 0) firework(rand(W*.15, W*.85), rand(H*.1, H*.45));
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life -= p.d;
+    ctx.globalAlpha = Math.max(p.life, 0);
+    ctx.fillStyle = p.c;
+    if (p.type === "spark") {
+      ctx.shadowColor = p.c; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      ctx.shadowBlur = 0;
+    } else {
+      p.rot += p.vr; p.vx += Math.sin(t*.05+i)*.02;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+    }
+    if (p.life <= 0 || p.y > H + 30) particles.splice(i, 1);
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+loop();
+
+// Interactions
+addEventListener("pointerdown", e => {
+  if (e.target.id === "btn") return;
+  firework(e.clientX, e.clientY);
+  for (let i = 0; i < 6; i++) addHeart(e.clientX + rand(-40, 40));
+});
+document.getElementById("btn").addEventListener("click", () => {
+  confetti(220);
+  for (let i = 0; i < 6; i++) setTimeout(() => firework(rand(W*.1, W*.9), rand(H*.1, H*.5)), i * 250);
+  for (let i = 0; i < 25; i++) setTimeout(() => addHeart(), i * 60);
+});
+
+// Welcome show
+setTimeout(() => { confetti(180); firework(W/2, H*.3); }, 600);
+</script>
+</body>
+</html>
